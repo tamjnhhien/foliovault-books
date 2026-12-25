@@ -1,0 +1,8 @@
+title,author,totalPages,currentPage,rating,isbn,startedAt,status,stars
+A Good Row,Correct Author,200,20,4,,2026-12-01,READING,
+Pages As Words,Some Author,three hundred,0,,,,WANT_TO_READ,
+Past The End,Some Author,100,250,9,,,READING,
+,Missing Title,120,0,,,,WANT_TO_READ,
+Bad Isbn And Date,Some Author,150,0,,1234567890123,2026-02-30,SOMEDAY,
+Too Many Cells,Some Author,90,0,,,,READING,,oops,extra
+A Good Row,Correct Author,200,20,,,,READING,

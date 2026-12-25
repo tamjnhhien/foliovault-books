@@ -1,0 +1,63 @@
+{
+  "app": "FolioVault",
+  "version": 1,
+  "exportedAt": "2026-12-25T00:00:00.000Z",
+  "shelves": [
+    { "name": "Rainy Sundays", "description": "Short books for one long afternoon" },
+    { "name": "To Lend Out", "description": null }
+  ],
+  "books": [
+    {
+      "title": "Mrs Dalloway",
+      "author": "Virginia Woolf",
+      "genre": "Classic Literature",
+      "tags": ["modernism", "london"],
+      "publishedYear": 1925,
+      "description": "One June day in London, from buying the flowers to the end of the party.",
+      "status": "FINISHED",
+      "totalPages": 194,
+      "currentPage": 194,
+      "rating": 5,
+      "startedAt": "2026-10-03",
+      "finishedAt": "2026-10-11",
+      "shelves": ["Rainy Sundays"],
+      "notes": [
+        {
+          "type": "QUOTE",
+          "content": "Mrs. Dalloway said she would buy the flowers herself.",
+          "page": 3,
+          "createdAt": "2026-10-03T19:30:00.000Z"
+        },
+        {
+          "type": "NOTE",
+          "content": "Big Ben keeps **clock time**; the sentences keep *everyone else's*.",
+          "page": 48,
+          "createdAt": "2026-10-06T20:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "title": "The Metamorphosis",
+      "author": "Franz Kafka",
+      "genre": "Classic Literature",
+      "tags": ["absurd", "family"],
+      "publishedYear": 1915,
+      "status": "READING",
+      "totalPages": 96,
+      "currentPage": 32,
+      "totalChapters": 3,
+      "currentChapter": 1,
+      "startedAt": "2026-12-20",
+      "shelves": ["Rainy Sundays", "To Lend Out"]
+    },
+    {
+      "title": "Truyện Kiều",
+      "author": "Nguyễn Du",
+      "genre": "Poetry",
+      "tags": ["vietnam", "verse"],
+      "publishedYear": 1820,
+      "status": "WANT_TO_READ",
+      "totalPages": 250
+    }
+  ]
+}
