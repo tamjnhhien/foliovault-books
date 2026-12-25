@@ -1,0 +1,43 @@
+# npm run db:up              PostgreSQL only, for `npm run dev`
+# docker compose up --build  the whole stack: database, migrations, app
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: foliovault
+      POSTGRES_PASSWORD: foliovault
+      POSTGRES_DB: foliovault
+    ports:
+      - "127.0.0.1:${FOLIOVAULT_DB_PORT:-5446}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foliovault"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: &database postgresql://foliovault:foliovault@db:5432/foliovault
+      # Adds the 18 sample books. Set SEED=false to start with an empty library.
+      SEED: ${SEED:-true}
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    build: { context: ., target: runner }
+    image: foliovault-books
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database
+      APP_PASSWORD: ${APP_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${FOLIOVAULT_PORT:-3000}:3000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  db-data:
