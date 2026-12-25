@@ -98,5 +98,12 @@ jobs:
           docker compose up --build --detach --wait --wait-timeout 180 app
           curl --fail --silent --show-error http://127.0.0.1:3000/api/health
           curl --fail --silent --show-error http://127.0.0.1:3000/library | grep -q "Pride and Prejudice"
+      - name: Start the arm64 image under emulation
+        run: |
+          docker buildx build --platform linux/arm64 --target runner --cache-from type=gha --tag app:arm64 --load .
+          docker run --detach --name arm64 --platform linux/arm64 --network foliovault-books_default \
+            --env DATABASE_URL=postgresql://foliovault:foliovault@db:5432/foliovault app:arm64
+          test "$(docker exec arm64 node -p process.arch)" = arm64
+          timeout 120 sh -c 'until docker ps --filter name=arm64 --filter health=healthy --quiet | grep -q .; do sleep 2; done'
       - if: ${{ failure() }}
-        run: docker compose logs
+        run: docker compose logs; docker logs arm64
