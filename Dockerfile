@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # deps and builder run on the build machine's own architecture. Their output is
 # plain JavaScript, so only the small runner stage differs between platforms.
 FROM --platform=$BUILDPLATFORM node:24-alpine AS deps
