@@ -4,7 +4,7 @@ FROM --platform=$BUILDPLATFORM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json prisma.config.ts ./
 COPY prisma/schema.prisma prisma/
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
 
 FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 WORKDIR /app
@@ -23,7 +23,7 @@ FROM node:24-alpine AS migrate
 WORKDIR /app
 COPY package.json package-lock.json prisma.config.ts tsconfig.json ./
 COPY prisma prisma
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
 USER node
 CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$SEED\" = true ]; then npx prisma db seed; fi"]
 
