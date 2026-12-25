@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookStatus {
+  READING
+  WANT_TO_READ
+  FINISHED
+  ON_HOLD
+}
+
+enum NoteType {
+  QUOTE
+  NOTE
+}
+
+enum ActivityType {
+  ADDED
+  PROGRESS
+  STATUS
+  NOTE
+}
+
+model Book {
+  id             String     @id @default(cuid())
+  title          String
+  author         String
+  genre          String     @default("Uncategorized")
+  tags           String[]   @default([])
+  isbn           String?    @unique
+  publishedYear  Int?
+  description    String?
+  /// Where the metadata came from (publisher page, Open Library, ...).
+  sourceUrl      String?
+  status         BookStatus @default(WANT_TO_READ)
+  totalPages     Int
+  currentPage    Int        @default(0)
+  totalChapters  Int?
+  currentChapter Int        @default(0)
+  /// 1-5 stars, null when unrated.
+  rating         Int?
+  startedAt      DateTime?  @db.Date
+  finishedAt     DateTime?  @db.Date
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  notes      ReadingNote[]
+  shelves    ShelfBook[]
+  activities ReadingActivity[]
+
+  @@index([status])
+  @@index([updatedAt])
+}
+
+model ReadingNote {
+  id        String   @id @default(cuid())
+  bookId    String
+  type      NoteType @default(NOTE)
+  /// Basic Markdown.
+  content   String
+  page      Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+  @@index([createdAt])
+}
+
+model Shelf {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  books ShelfBook[]
+}
+
+model ShelfBook {
+  shelfId String
+  bookId  String
+  addedAt DateTime @default(now())
+
+  shelf Shelf @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+  book  Book  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([shelfId, bookId])
+  @@index([bookId])
+}
+
+model ReadingActivity {
+  id        String       @id @default(cuid())
+  bookId    String
+  type      ActivityType
+  fromPage  Int?
+  toPage    Int?
+  toStatus  BookStatus?
+  /// Reading state before the change, used by "Undo".
+  previous  Json?
+  createdAt DateTime     @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+  @@index([createdAt])
+}
